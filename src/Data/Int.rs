@@ -1,16 +1,23 @@
 pub fn Data_Int_toStringAs(radix: i64, n: i64) -> String {
-    let s = if radix == 16 {
-        format!("{:x}", n)
+    // Rust formats negative integers as their two's-complement bit pattern,
+    // while JavaScript (and this library) expect a minus sign.
+    let (sign, magnitude) = if n < 0 {
+        ("-", n.unsigned_abs())
+    } else {
+        ("", n as u64)
+    };
+    let digits = if radix == 16 {
+        format!("{:x}", magnitude)
     } else if radix == 10 {
-        format!("{}", n)
+        format!("{}", magnitude)
     } else if radix == 8 {
-        format!("{:o}", n)
+        format!("{:o}", magnitude)
     } else if radix == 2 {
-        format!("{:b}", n)
+        format!("{:b}", magnitude)
     } else {
         panic!("Unsupported radix: {}", radix);
     };
-    s
+    format!("{}{}", sign, digits)
 }
 
 pub fn Data_Int_toNumber(n: i64) -> f64 {
@@ -25,8 +32,23 @@ pub fn Data_Int_rem(a: i64, b: i64) -> i64 {
     a % b
 }
 
+fn js_int32(value: f64) -> i64 {
+    // JavaScript's `| 0` truncates toward zero and wraps modulo 2^32.
+    if !value.is_finite() {
+        return 0;
+    }
+    let modulo = value.trunc().rem_euclid(4_294_967_296.0);
+    let signed = if modulo >= 2_147_483_648.0 {
+        modulo - 4_294_967_296.0
+    } else {
+        modulo
+    };
+    signed as i64
+}
+
 pub fn Data_Int_pow(a: i64, b: i64) -> i64 {
-    a.pow(b as u32)
+    // `Math.pow(x, y) | 0`, including negative exponents and int32 wrapping.
+    js_int32((a as f64).powf(b as f64))
 }
 
 pub fn Data_Int_fromNumberImpl(

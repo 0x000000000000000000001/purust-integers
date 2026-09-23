@@ -1,0 +1,24 @@
+fromNumber should coerce integer values
+fromNumber should fail on float inputs
+toNumber should coerce any integer to a number
+round should choose the closest integer
+ceil should round up
+floor should round down
+round, ceil, and floor should clamp values outside the Int range
+round, ceil, and floor should return 0 for NaN and Infinities
+fromString should read integers
+fromString should fail to read floats
+fromString should fail to read integers outside of the int32 range
+fromString should fail to read strings with other non-integer values
+fromStringAs should read integers in different bases
+fromStringAs should fail on unknown digits
+toStringAs should transform to a different base
+zero is even
+even numbers are even
+odd numbers are not even
+zero is not odd
+odd numbers are odd
+even numbers are not odd
+parity is a ring homomorphism
+quotient/remainder law
+pow
