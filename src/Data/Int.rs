@@ -1,4 +1,5 @@
 pub fn Data_Int_toStringAs(radix: i64, n: i64) -> String {
+    assert!((2..=36).contains(&radix), "Data.Int: invalid Radix: {radix}");
     // Rust formats negative integers as their two's-complement bit pattern,
     // while JavaScript (and this library) expect a minus sign.
     let (sign, magnitude) = if n < 0 {
@@ -6,18 +7,30 @@ pub fn Data_Int_toStringAs(radix: i64, n: i64) -> String {
     } else {
         ("", n as u64)
     };
-    let digits = if radix == 16 {
-        format!("{:x}", magnitude)
-    } else if radix == 10 {
-        format!("{}", magnitude)
-    } else if radix == 8 {
-        format!("{:o}", magnitude)
-    } else if radix == 2 {
-        format!("{:b}", magnitude)
-    } else {
-        panic!("Unsupported radix: {}", radix);
+    let digits = match radix {
+        10 => format!("{magnitude}"),
+        16 => format!("{magnitude:x}"),
+        8 => format!("{magnitude:o}"),
+        2 => format!("{magnitude:b}"),
+        _ => {
+            const ALPHABET: &[u8; 36] = b"0123456789abcdefghijklmnopqrstuvwxyz";
+            let base = radix as u64;
+            let mut value = magnitude;
+            let mut buf = Vec::with_capacity(64);
+            if value == 0 {
+                buf.push(b'0');
+            } else {
+                while value > 0 {
+                    buf.push(ALPHABET[(value % base) as usize]);
+                    value /= base;
+                }
+                buf.reverse();
+            }
+            // Safe because ALPHABET contains only ASCII bytes.
+            String::from_utf8(buf).expect("ASCII radix digits")
+        }
     };
-    format!("{}{}", sign, digits)
+    format!("{sign}{digits}")
 }
 
 pub fn Data_Int_toNumber(n: i64) -> f64 {

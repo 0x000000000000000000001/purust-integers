@@ -106,6 +106,14 @@ testInt = do
   assert $ toStringAs binary 4 == "100"
   assert $ toStringAs binary (-4) == "-100"
   assert $ toStringAs hexadecimal 2147483647 == "7fffffff"
+  assert $ toStringAs hexadecimal (-2147483648) == "-80000000"
+  assert $ toStringAs octal 0 == "0"
+  assert $ toStringAs (unsafePartial $ fromJust $ radix 3) 10 == "101"
+  assert $ toStringAs (unsafePartial $ fromJust $ radix 10) (-42) == "-42"
+  assert $ toStringAs (unsafePartial $ fromJust $ radix 12) 25 == "21"
+  assert $ toStringAs (unsafePartial $ fromJust $ radix 36) 35 == "z"
+  assert $ toStringAs (unsafePartial $ fromJust $ radix 36) (-1295) == "-zz"
+  assert $ toStringAs (unsafePartial $ fromJust $ radix 36) 0 == "0"
 
   log "zero is even"
   assert $ even 0 == true
