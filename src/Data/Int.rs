@@ -38,11 +38,21 @@ pub fn Data_Int_toNumber(n: i64) -> f64 {
 }
 
 pub fn Data_Int_quot(a: i64, b: i64) -> i64 {
-    a / b
+    let b32 = b as i32;
+    if b32 == 0 {
+        0
+    } else {
+        i64::from((a as i32).wrapping_div(b32))
+    }
 }
 
 pub fn Data_Int_rem(a: i64, b: i64) -> i64 {
-    a % b
+    let b32 = b as i32;
+    if b32 == 0 {
+        0
+    } else {
+        i64::from((a as i32).wrapping_rem(b32))
+    }
 }
 
 fn js_int32(value: f64) -> i64 {
